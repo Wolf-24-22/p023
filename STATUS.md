@@ -47,3 +47,10 @@
 - Updated `config/schema.py:get_git_hash()` so untracked artifacts generated under `results/` during multi-cell Stage A runs do not falsely mark a clean code commit dirty.
 - Gate: `pytest -q` -> 77 passed in 19.84s; `python -m eval.run_dev --config config/tiny.yaml --device cpu` wrote `results_smoke/dev/summary.json` and `sample_predictions.png` stamped `SMOKE - NOT RESULTS`.
 - Next: Phase 7 — Stage A Colab notebook, blind human audit export, `NEEDS_HUMAN.md`, STOP (H2 + H3).
+
+## 2026-12-23 — Phase 7: Stage A Colab Notebook & Human Audit Export — STOP (H2 + H3)
+- Generated and `nbformat.validate`-verified `notebooks/stageA_colab.ipynb` (7 cells, resumable T4 GPU Stage A, downloads CC-BY-4.0 `cord_v2`, runs DEV shortcut controls with H4 abort, trains 3 seeds, evaluates DEV, packs `stageA_return_bundle.zip` < 50 MB).
+- Exported 200 full-resolution (`768×512`, synthetic DEV) human audit sheets into `audit_sheets/` (gitignored): 100 blind detectability pages + `index.html` + `annotator_{1,2}.csv`, and 100 side-by-side mask/plausibility sheets + `index.html` + `plausibility_check.csv`.
+- Committed answer-key SHA-256 (`c0ab0cd684832955a1cee0c3cacbc158fca0729fd80ad938699bc44e33ed2cb3`) at `results/audit/audit_key_hash.json`.
+- Wrote `NEEDS_HUMAN.md` with exact instructions for H2 (Colab Stage A), H3 (two-annotator audit), optional H1 (DocTamper / Find-It-Again! / FUNSD / external weights for Stage B), and exact resume command.
+- **STOP**: Awaiting H2 and H3 completion before Phase 8 (DEV analysis & protocol freeze).

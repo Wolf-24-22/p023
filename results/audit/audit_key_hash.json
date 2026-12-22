@@ -1,0 +1,11 @@
+{
+  "key_sha256": "c0ab0cd684832955a1cee0c3cacbc158fca0729fd80ad938699bc44e33ed2cb3",
+  "n_detect": 100,
+  "n_plausibility": 100,
+  "seed": 2026,
+  "image_size_hw": [
+    768,
+    512
+  ],
+  "source_note": "synthetic_only"
+}
