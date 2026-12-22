@@ -101,6 +101,17 @@ def test_git_hash_and_real_run_guard(tmp_path: Path) -> None:
     assert len(sha) == 12
     assert enforce_real_run_clean_git(full, cwd=tmp_path) == sha
 
+    # Untracked output under results/ keeps clean SHA for resumable Stage A cells.
+    res_out = tmp_path / "results" / "dev" / "out.json"
+    res_out.parent.mkdir(parents=True)
+    res_out.write_text("{}", encoding="utf-8")
+    assert get_git_hash(tmp_path) == sha
+
+    # Untracked file outside results/ marks repo uncommitted.
+    stray = tmp_path / "stray.py"
+    stray.write_text("x = 1\n", encoding="utf-8")
+    assert get_git_hash(tmp_path) == "uncommitted"
+
 
 def test_stamp_payload_smoke_banner() -> None:
     tiny = load_config("config/tiny.yaml")

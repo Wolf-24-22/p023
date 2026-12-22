@@ -26,3 +26,24 @@
 - Completed `docs/LABELING_RULE.md` documenting exact alpha mask formulas and invariants.
 - Gate: `pytest -q` -> 34 passed; offline smoke samples written to `results_smoke/smoke_samples` stamped `SMOKE - NOT RESULTS`.
 - Next: Phase 4 — shortcut and difficulty controls on DEV (`data/shortcuts.py`).
+
+## 2026-12-23 — Phase 4: Shortcut & Difficulty Controls (PASSED)
+- Implemented `data/shortcuts.py` (global-stats CV classifier, border-only CV classifier, Sobel trivial-edge boundary control, ELA/noise-variance difficulty check).
+- Real catch: initial run flagged a modulo-2 parity confound (`global_auroc=0.896`, `border_auroc=0.611`) because `idx % 2` aliased pristine vs tampered to even vs odd devices & layouts. Fixed root cause in `data/tamper.py` (seeded permutation + balanced per-class device cycling, logged as `DEC-006`).
+- Re-run on `tiny.yaml` DEV: `global_auroc=0.549`, `border_auroc=0.382`, `shortcut_detected=false`, `border_shortcut_detected=false`, `hard_edge_ratio=2.04` vs `seamless_edge_ratio=1.13`, `ela_f1=0.161`, `noise_var_f1=0.148`, `too_easy_warning=false` (`SMOKE - NOT RESULTS`).
+
+## 2026-12-23 — Phase 5: Features, Models, Forensics & Baselines (PASSED)
+- Implemented `features/handcrafted.py` (ELA, DCT 8x8 grid anomaly, FFT resampling trace, SRM residuals/variance deviation).
+- Implemented `models/noise_net.py` (SRM-initialized stride-1 FCN), `models/siamese.py` (multi-positive InfoNCE Siamese patch loss with D1 rescale/recompression augmentation + `no_aug` ablation), and `models/seg_unet.py` (3-stage RGB U-Net baseline).
+- Implemented `forensics/postprocess.py`, `forensics/inconsistency.py` (robust trimmed centroid + pristine-calibrated single-page heat map), and `forensics/threshold.py` (D2: dev-fixed, dispersion-gated adaptive Otsu, oracle).
+- Implemented `baselines/{ela,jpeg_grid,noise_variance,unet_rgb,pretrained}.py` (unified `.predict_heatmap()` interface; pretrained stub reports `NOT_AVAILABLE_H1` without downloading).
+- Gate: 57/57 tests green across all 19 modules.
+
+## 2026-12-23 — Phase 6: Evaluation Protocol & Runners (PASSED)
+- Implemented `data/{doctamper,external}.py` (offline-testable loaders failing loudly with H1 instructions when absent).
+- Implemented independent `eval/metrics.py` (AST-verified zero imports from `models/`, `forensics/`, or `baselines/`), `eval/stats.py` (clustered 95% bootstrap CIs, paired diffs, multi-seed aggregation), `eval/robustness.py` (D1 scale/JPEG/"hide-it" sweeps), `eval/loo_ops.py` (D3 leave-one-operation-out matrix), `eval/zero_shot.py` (D3 zero-shot wrapper).
+- Implemented `eval/audit_tool.py` (blind 100-page export with SHA-256 committed key, interactive matplotlib `annotate` helper, hash-verified Cohen's kappa scorer).
+- Implemented resumable `eval/run_dev.py` (with `sample_predictions.png` diagnostic export and `cord_v2` config wiring via `data/splits.py:load_split_documents_from_config`) and locked one-shot `eval/run_test.py`.
+- Updated `config/schema.py:get_git_hash()` so untracked artifacts generated under `results/` during multi-cell Stage A runs do not falsely mark a clean code commit dirty.
+- Gate: `pytest -q` -> 77 passed in 19.84s; `python -m eval.run_dev --config config/tiny.yaml --device cpu` wrote `results_smoke/dev/summary.json` and `sample_predictions.png` stamped `SMOKE - NOT RESULTS`.
+- Next: Phase 7 — Stage A Colab notebook, blind human audit export, `NEEDS_HUMAN.md`, STOP (H2 + H3).

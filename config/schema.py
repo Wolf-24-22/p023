@@ -127,14 +127,27 @@ def _run_git(args: list[str], cwd: Path | None = None) -> subprocess.CompletedPr
 
 
 def get_git_hash(cwd: Path | None = None) -> str:
-    """Return short HEAD SHA if working tree is clean, else 'uncommitted'."""
-    status = _run_git(["status", "--porcelain"], cwd=cwd)
-    if status.returncode != 0:
-        return "uncommitted"
-    if status.stdout.strip():
-        return "uncommitted"
+    """Return short HEAD SHA if tracked files and non-results untracked files are clean.
+
+    Newly generated untracked artifacts under `results/` (e.g. written during
+    multi-cell Colab Stage A execution) do not mark the code commit dirty,
+    while any modified tracked file or untracked file outside `results/` returns
+    'uncommitted'.
+    """
     rev = _run_git(["rev-parse", "--short=12", "HEAD"], cwd=cwd)
     if rev.returncode != 0 or not rev.stdout.strip():
+        return "uncommitted"
+    diff_unstaged = _run_git(["diff", "--quiet"], cwd=cwd)
+    if diff_unstaged.returncode != 0:
+        return "uncommitted"
+    diff_staged = _run_git(["diff", "--cached", "--quiet"], cwd=cwd)
+    if diff_staged.returncode != 0:
+        return "uncommitted"
+    untracked = _run_git(
+        ["ls-files", "--others", "--exclude-standard", "--", ".", ":(exclude)results"],
+        cwd=cwd,
+    )
+    if untracked.returncode != 0 or untracked.stdout.strip():
         return "uncommitted"
     return rev.stdout.strip()
 

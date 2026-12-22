@@ -483,18 +483,35 @@ def generate_dataset_split(
     if n_docs == 0:
         return []
 
-    # Pre-acquire all documents once with distinct device profiles.
+    # Assign pristine vs tampered independently of document/template order using a
+    # seeded permutation (prevents modulo-2 parity confounds with device or layout).
+    n_tampered = n_docs // 2
+    order = rng.permutation(n_docs)
+    tampered_indices = set(int(i) for i in order[:n_tampered])
+
+    # Balance simulated devices equally inside pristine and tampered subsets so
+    # capture device identity can never predict is_tampered.
+    pristine_order = [int(i) for i in order[n_tampered:]]
+    tampered_order = [int(i) for i in order[:n_tampered]]
+    device_by_idx: dict[int, int] = {}
+    for rank, doc_i in enumerate(pristine_order):
+        device_by_idx[doc_i] = DEVICE_PROFILES[rank % len(DEVICE_PROFILES)].device_id
+    for rank, doc_i in enumerate(tampered_order):
+        device_by_idx[doc_i] = DEVICE_PROFILES[rank % len(DEVICE_PROFILES)].device_id
+
+    # Pre-acquire all documents once with their balanced device profiles.
     acquired: list[tuple[np.ndarray, AcquisitionMetadata]] = []
     for idx, doc in enumerate(docs):
-        prof = get_device_profile(DEVICE_PROFILES[idx % len(DEVICE_PROFILES)].device_id)
+        prof = get_device_profile(device_by_idx[idx])
         acq_rng = np.random.default_rng(int(rng.integers(1, 2**31 - 1)))
         acquired.append(simulate_device_acquisition(doc.image_rgb, prof, acq_rng))
 
     samples: list[DocumentSample] = []
+    tamper_counter = 0
     for idx, host_doc in enumerate(docs):
         host_rgb, host_meta = acquired[idx]
         page_seed = int(rng.integers(1, 2**31 - 1))
-        is_tampered = (idx % 2 == 1)
+        is_tampered = idx in tampered_indices
 
         if not is_tampered:
             samples.append(
@@ -509,8 +526,9 @@ def generate_dataset_split(
             )
             continue
 
-        op = allowed_ops[(idx // 2) % len(allowed_ops)]
-        blend: BlendMode = ALL_BLEND_MODES[(idx // 2) % len(ALL_BLEND_MODES)]
+        op = allowed_ops[tamper_counter % len(allowed_ops)]
+        blend: BlendMode = ALL_BLEND_MODES[tamper_counter % len(ALL_BLEND_MODES)]
+        tamper_counter += 1
         scale = float(DEFAULT_SCALE_FACTORS[int(rng.integers(0, len(DEFAULT_SCALE_FACTORS)))])
         kernel = DEFAULT_RESAMPLE_KERNELS[int(rng.integers(0, len(DEFAULT_RESAMPLE_KERNELS)))]
         src_q: int | None = int(DEFAULT_SOURCE_JPEG_QS[int(rng.integers(0, len(DEFAULT_SOURCE_JPEG_QS)))])
