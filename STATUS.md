@@ -20,3 +20,9 @@
 - Enforced symmetric `final_save_pipeline()` using a `page_seed` independent of `is_tampered`, fixed 4:2:0 subsampling, stripped metadata, and optional post-tamper whole-page rescale/recompression ("hide-it" attack).
 - Gate: `pytest -q` -> 21 passed (distinct CCD vs CIS residual correlations verified, byte parity verified).
 - Next: Phase 3 — controlled cross-resolution tamper generator (`data/tamper.py` and `docs/LABELING_RULE.md`).
+
+## 2026-12-23 — Phase 3: Cross-Resolution Tamper Generator (PASSED)
+- Implemented `data/tamper.py` with all 5 seeded operations (`copy_move`, `cross_doc_splice`, `font_splice`, `amount_edit`, `erasure_refill`), `hard` & `seamless` blending, cross-resolution `scale_factor`, `resample_kernel`, `source_jpeg_q`, exact alpha-threshold masks, safe interior margin (`border_margin_px=16`), and shared `final_save_pipeline`.
+- Completed `docs/LABELING_RULE.md` documenting exact alpha mask formulas and invariants.
+- Gate: `pytest -q` -> 34 passed; offline smoke samples written to `results_smoke/smoke_samples` stamped `SMOKE - NOT RESULTS`.
+- Next: Phase 4 — shortcut and difficulty controls on DEV (`data/shortcuts.py`).
