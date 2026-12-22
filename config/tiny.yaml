@@ -1,0 +1,20 @@
+mode: "smoke"
+output_dir: "results_smoke"
+seeds: [42, 1337, 2026]
+sources: ["synthetic"]
+image_size: [256, 256]
+n_train_docs: 18
+n_dev_docs: 24
+n_test_docs: 12
+patch_size: 32
+patch_stride: 16
+noise_net_channels: 16
+noise_net_layers: 4
+unet_base_channels: 12
+train_epochs: 2
+batch_size: 4
+lr: 0.002
+n_bootstrap: 100
+quality_range: [75, 96]
+border_margin_px: 16
+ablation_patch_sizes: [16, 32]

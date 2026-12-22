@@ -1,0 +1,36 @@
+# Python / virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Smoke outputs (never real results)
+results_smoke/
+
+# Datasets, shards, audit sheets (large / external / blind keys)
+datasets/
+data_shards/
+audit_sheets/
+
+# Model weights & archives (never commit weights > 50 MB or bundles)
+weights/*.pt
+weights/*.pth
+*.zip
+*.tar.gz
+
+# Ruflo / local DB state
+.swarm/
+.ruflo/
+.claude-flow/
+*.db
+*.db-wal
+*.db-shm
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log

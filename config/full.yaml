@@ -1,0 +1,20 @@
+mode: "real"
+output_dir: "results"
+seeds: [42, 1337, 2026]
+sources: ["synthetic", "cord_v2"]
+image_size: [768, 512]
+n_train_docs: 600
+n_dev_docs: 160
+n_test_docs: 160
+patch_size: 48
+patch_stride: 16
+noise_net_channels: 48
+noise_net_layers: 7
+unet_base_channels: 32
+train_epochs: 25
+batch_size: 16
+lr: 0.001
+n_bootstrap: 1000
+quality_range: [75, 96]
+border_margin_px: 16
+ablation_patch_sizes: [24, 32, 48]
