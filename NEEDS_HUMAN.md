@@ -16,15 +16,20 @@
 
 ## H2 — Run GPU Stage A (Train & DEV on Colab / Kaggle T4)
 
-1. Push this clean repository commit to your GitHub remote (or upload a zip of the repo to `/content/p23`, excluding `.venv/`, `results_smoke/`, and `audit_sheets/`).
-2. Open **`notebooks/stageA_colab.ipynb`** in Google Colab (Runtime → Change runtime type → **T4 GPU**) or Kaggle (Accelerator → **GPU T4**).
-3. In Cell 2, set `REPO_URL` to your remote URL (or keep blank if uploaded directly to `/content/p23`).
-4. Run all cells in order:
+**Option A — Direct Upload (no GitHub push needed, recommended if you already imported the notebook):**
+1. Open **`notebooks/stageA_colab.ipynb`** in Google Colab (Runtime → Change runtime type → **T4 GPU**) or Kaggle (Accelerator → **GPU T4**).
+2. In Cell 2, leave `REPO_URL = ""`. When you run Cell 2, it checks Google Drive for `p23_colab_repo.zip` first (so reconnects don't require re-uploading); otherwise it prompts you to upload **`p23_colab_repo.zip`** from the root of this project folder. It clones the embedded `p23_stageA.bundle` cleanly into `/content/p23` with the exact committed SHA and zero CRLF/dirty-tree drift.
+   *(If you already imported the earlier notebook, either re-import the updated `notebooks/stageA_colab.ipynb` or paste the updated Cell 2 code into it.)*
+
+**Option B — GitHub Remote (optional):**
+1. Push this clean commit to a GitHub remote and paste its URL into `REPO_URL` in Cell 2.
+
+3. Run all cells in order:
    - Cell 3 downloads CC-BY-4.0 `naver-clova-ix/cord-v2` (up to 800 receipts).
    - Cell 4 runs **full DEV shortcut & difficulty controls** and halts immediately if **H4** triggers (`global_auroc >= 0.60` or `border_auroc >= 0.60`).
    - Cell 5 runs resumable 3-seed training (`NoiseNet_Aug`, `NoiseNet_NoAug`, `UNet_RGB`) + full DEV evaluation (checkpointing directly to Drive so disconnects resume safely).
    - Cell 6 generates `sha256sums.txt` and packs **only small artifacts** (`weights/*.pt`, `results_dev/*.json`, `results_dev/*.png`) into `stageA_return_bundle.zip` (< 50 MB).
-5. Download `stageA_return_bundle.zip` from Google Drive and unpack it locally at the root of `p23/`:
+4. Download `stageA_return_bundle.zip` from Google Drive and unpack it locally at the root of `p23/`:
    ```powershell
    Expand-Archive -Path "$env:USERPROFILE\Downloads\stageA_return_bundle.zip" -DestinationPath "weights_and_dev_tmp" -Force
    Copy-Item "weights_and_dev_tmp\weights\*.pt" "weights\" -Force
@@ -33,7 +38,7 @@
    Copy-Item "weights_and_dev_tmp\sha256sums.txt" "results\dev\stageA_sha256sums.txt" -Force
    Remove-Item -Recurse -Force "weights_and_dev_tmp"
    ```
-6. Verify SHA-256 checksums locally:
+5. Verify SHA-256 checksums locally:
    ```powershell
    Get-Content results\dev\stageA_sha256sums.txt
    Get-ChildItem weights\*.pt, results\dev\* | Get-FileHash -Algorithm SHA256

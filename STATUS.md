@@ -54,3 +54,4 @@
 - Committed answer-key SHA-256 (`c0ab0cd684832955a1cee0c3cacbc158fca0729fd80ad938699bc44e33ed2cb3`) at `results/audit/audit_key_hash.json`.
 - Wrote `NEEDS_HUMAN.md` with exact instructions for H2 (Colab Stage A), H3 (two-annotator audit), optional H1 (DocTamper / Find-It-Again! / FUNSD / external weights for Stage B), and exact resume command.
 - **STOP**: Awaiting H2 and H3 completion before Phase 8 (DEV analysis & protocol freeze).
+- **2026-12-23 update**: Updated `notebooks/stageA_colab.ipynb` Cell 2 and `NEEDS_HUMAN.md` to support direct Colab upload via git-bundle zip (`p23_colab_repo.zip`, gitignored) without requiring a GitHub push.
