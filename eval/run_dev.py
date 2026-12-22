@@ -193,13 +193,14 @@ def run_dev_suite(
         (out_dir / "shortcuts_dev.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
         return payload
 
-    # Handcrafted baselines (calibrated ONLY on pristine train images).
+    # Handcrafted baselines (calibrated ONLY on pristine train images, capped for speed).
+    cal_imgs = pristine_train_imgs[:24]
     ela_det = ELADetector(quality=90)
-    ela_det.fit_calibration(pristine_train_imgs)
+    ela_det.fit_calibration(cal_imgs)
     jpg_det = JPEGGridDetector(window=min(32, cfg.patch_size), stride=cfg.patch_stride)
-    jpg_det.fit_calibration(pristine_train_imgs)
+    jpg_det.fit_calibration(cal_imgs)
     nvar_det = NoiseVarianceDetector(var_window=15)
-    nvar_det.fit_calibration(pristine_train_imgs)
+    nvar_det.fit_calibration(cal_imgs)
 
     ext_status = asdict(PretrainedExternalDetector("ExternalPretrained").status())
     ext_status["weights_path"] = str(ext_status["weights_path"])
@@ -209,11 +210,13 @@ def run_dev_suite(
     from models.siamese import train_noise_net
 
     per_seed_summary: dict[str, list[dict[str, float]]] = {}
+    cached_handcrafted: dict[str, tuple[dict[str, Any], float]] = {}
     main_results_last: dict[str, Any] = {}
     thresholds_last: dict[str, float] = {}
     cost_table: dict[str, Any] = {}
     detectors_last: dict[str, Any] = {}
     patch_ablation: dict[str, dict[str, float]] = {}
+    handcrafted_names = {"ELA", "JPEG_Grid", "NoiseVar_SRM"}
 
     for seed in cfg.seeds:
         p_aug = w_dir / f"noisenet_aug_seed{seed}.pt"
@@ -273,9 +276,14 @@ def run_dev_suite(
         detectors_last = detectors
 
         for det_name, det in detectors.items():
-            res, t_dev = _evaluate_detector_on_split(
-                det, dev_samples, t_dev=None, n_bootstrap=cfg.n_bootstrap, seed=seed
-            )
+            if det_name in handcrafted_names and det_name in cached_handcrafted:
+                res, t_dev = cached_handcrafted[det_name]
+            else:
+                res, t_dev = _evaluate_detector_on_split(
+                    det, dev_samples, t_dev=None, n_bootstrap=cfg.n_bootstrap, seed=seed
+                )
+                if det_name in handcrafted_names:
+                    cached_handcrafted[det_name] = (res, t_dev)
             main_results_last[det_name] = res
             thresholds_last[det_name] = t_dev
             per_seed_summary.setdefault(det_name, []).append(
@@ -303,6 +311,11 @@ def run_dev_suite(
                     "adaptive_f1": r_ps["adaptive_f1"]["mean"],
                     "oracle_f1": r_ps["oracle_f1"],
                 }
+        else:
+            # Release earlier seeds' GPU tensors before starting the next seed.
+            del nn_aug_model, nn_no_model, det_aug, det_no, det_unet, detectors
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
 
     if stage == "train":
         return stamp_payload({"status": "trained_only", "seeds": list(cfg.seeds)}, cfg, git_hash)

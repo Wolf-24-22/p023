@@ -109,6 +109,8 @@ def compute_resampling_map(img_rgb: np.ndarray, window: int = 32, stride: int = 
     yy, xx = np.ogrid[:window, :window]
     dc_mask = ((yy - cy) ** 2 + (xx - cx) ** 2) <= 9
 
+    coords: list[tuple[int, int, int, int]] = []
+    patches: list[np.ndarray] = []
     for y in ys:
         y1 = min(h, y + window)
         for x in xs:
@@ -116,10 +118,19 @@ def compute_resampling_map(img_rgb: np.ndarray, window: int = 32, stride: int = 
             patch = resid[y:y1, x:x1]
             if patch.shape != (window, window):
                 continue
-            spec = np.abs(np.fft.fftshift(np.fft.fft2(patch * win2d)))
-            non_dc = spec[~dc_mask]
-            peak_ratio = float(non_dc.max() / (float(np.median(non_dc)) + 1e-6)) if non_dc.size else 0.0
-            score[y:y1, x:x1] += peak_ratio
+            coords.append((y, y1, x, x1))
+            patches.append(patch)
+
+    if patches:
+        batch = np.stack(patches, axis=0) * win2d[None, :, :]
+        specs = np.abs(np.fft.fftshift(np.fft.fft2(batch, axes=(-2, -1)), axes=(-2, -1)))
+        non_dc = specs[:, ~dc_mask]
+        if non_dc.shape[1] > 0:
+            peak_ratios = non_dc.max(axis=1) / (np.median(non_dc, axis=1) + 1e-6)
+        else:
+            peak_ratios = np.zeros(len(coords), dtype=np.float32)
+        for (y, y1, x, x1), pr in zip(coords, peak_ratios):
+            score[y:y1, x:x1] += float(pr)
             counts[y:y1, x:x1] += 1.0
 
     raw = score / np.maximum(counts, 1.0)

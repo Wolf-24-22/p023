@@ -64,4 +64,9 @@ def run_loo_operation_matrix(
                 "adaptive_f1": float(np.mean(adp_f1s)) if adp_f1s else 0.0,
             }
         matrix[held_op] = op_row
+        import torch
+
+        del unet_res, detectors
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
     return matrix
