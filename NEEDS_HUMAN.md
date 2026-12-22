@@ -16,13 +16,14 @@
 
 ## H2 — Run GPU Stage A (Train & DEV on Colab / Kaggle T4)
 
-**Option A — Direct Upload (no GitHub push needed, recommended if you already imported the notebook):**
-1. Open **`notebooks/stageA_colab.ipynb`** in Google Colab (Runtime → Change runtime type → **T4 GPU**) or Kaggle (Accelerator → **GPU T4**).
-2. In Cell 2, leave `REPO_URL = ""`. When you run Cell 2, it checks Google Drive for `p23_colab_repo.zip` first (so reconnects don't require re-uploading); otherwise it prompts you to upload **`p23_colab_repo.zip`** from the root of this project folder. It clones the embedded `p23_stageA.bundle` cleanly into `/content/p23` with the exact committed SHA and zero CRLF/dirty-tree drift.
-   *(If you already imported the earlier notebook, either re-import the updated `notebooks/stageA_colab.ipynb` or paste the updated Cell 2 code into it.)*
+**Recommended — One-Click Open from GitHub (`https://github.com/Wolf-24-22/p023.git`):**
+1. Open directly in Google Colab:
+   https://colab.research.google.com/github/Wolf-24-22/p023/blob/main/notebooks/stageA_colab.ipynb
+2. Select Runtime → Change runtime type → **T4 GPU** (or Kaggle **GPU T4**).
+3. `REPO_URL` in Cell 2 is already pre-filled to `https://github.com/Wolf-24-22/p023.git`, so Cell 2 clones the exact clean commit automatically with zero file uploads.
 
-**Option B — GitHub Remote (optional):**
-1. Push this clean commit to a GitHub remote and paste its URL into `REPO_URL` in Cell 2.
+**Alternative — Direct Upload (without GitHub):**
+If you clear `REPO_URL = ""`, Cell 2 falls back to uploading `p23_colab_repo.zip`.
 
 3. Run all cells in order:
    - Cell 3 downloads CC-BY-4.0 `naver-clova-ix/cord-v2` (up to 800 receipts).
