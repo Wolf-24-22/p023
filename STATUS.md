@@ -56,3 +56,16 @@
 - **STOP**: Awaiting H2 and H3 completion before Phase 8 (DEV analysis & protocol freeze).
 - **2026-12-23 update**: Updated `notebooks/stageA_colab.ipynb` Cell 2 and `NEEDS_HUMAN.md` to support direct Colab upload via git-bundle zip (`p23_colab_repo.zip`, gitignored) without requiring a GitHub push.
 - **2026-12-23 Colab Stage A update**: Real 160-page DEV shortcut controls PASSED on Colab (`cord_v2` 800 images + synthetic: `global_auroc=0.500`, `border_auroc=0.541`, `hard_edge_ratio=3.25`, `seamless_edge_ratio=0.989`, `ela_f1=0.165`, `noise_var_f1=0.277`, `too_easy_warning=false`, commit `f8f05f0ee7ff`). Cell 5 hit T4 CUDA OOM in `SegUNet` at `batch_size=16, 768×512`; fixed via micro-batch gradient accumulation (`micro_bs=4`) + CUDA FP16 AMP (`DEC-007`), vectorized `compute_resampling_map` FFT, cached deterministic baseline evals across seeds, freed CUDA cache between seeds/LOO ops, and updated notebook cells to `git pull --ff-only` and fail-fast `subprocess.run(..., check=True)`.
+
+## 2026-12-23 — Stage A Return Bundle Ingested (H2 COMPLETE, awaiting H3)
+- Unpacked `stageA_return_bundle.zip` (`29.85 MB`) into `weights/` (9 `.pt` checkpoints, gitignored) and `results/dev/` (`summary.json`, `shortcuts_dev.json`, `sample_predictions.png`, `stageA_sha256sums.txt`).
+- SHA-256 integrity check: **12/12 files verified OK** (`git_hash=596e8fee273e`, `device=cuda`).
+- Key real DEV findings (3 seeds):
+  - Shortcut controls PASSED: `global_auroc=0.500`, `border_auroc=0.541`, `too_easy_warning=false`.
+  - `UNet_RGB` (strong supervised baseline): `AUC=0.881`, `FixF1=0.428`, `AdpF1=0.405`, `OraF1=0.535`, `ImgAUC=0.724`, `FAR_adp=0.358`.
+  - `NoiseVar_SRM`: `AUC=0.846`, `FixF1=0.198`, `AdpF1=0.148`, `OraF1=0.336`, `FAR_adp=0.613`.
+  - `JPEG_Grid`: `AUC=0.786`, `FixF1=0.196`, `AdpF1=0.199`, `OraF1=0.271`, `FAR_adp=0.975`.
+  - `ELA`: `AUC=0.490`, `FixF1=0.116`, `AdpF1=0.112`, `OraF1=0.179`, `FAR_adp=0.550`.
+  - `NoiseNet_Aug` vs `NoiseNet_NoAug`: overall `AUC=0.611` vs `0.606`; outperforms `NoAug` on `0.50x` (`0.640` vs `0.608`), `0.75x` (`0.649` vs `0.575`), `1.50x` (`0.651` vs `0.630`), `2.00x` (`0.572` vs `0.486`), and `cross_doc_splice` (`0.669` vs `0.582`).
+  - Note for Phase 8 analysis: `NoiseNet` `dev_fixed_threshold=0.05` while adaptive `min_floor=0.30` suppressed `AdpF1` to `0.001` (classic D2 calibration mismatch).
+- **STOP**: H2 complete; awaiting **H3** (`audit_sheets/` currently 0/100 scored) before Phase 8 DEV analysis & protocol freeze.

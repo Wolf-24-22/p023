@@ -14,40 +14,17 @@
 
 ---
 
-## H2 — Run GPU Stage A (Train & DEV on Colab / Kaggle T4)
+## H2 — Run GPU Stage A (Train & DEV on Colab / Kaggle T4) — COMPLETED & VERIFIED
 
-**Recommended — One-Click Open from GitHub (`https://github.com/Wolf-24-22/p023.git`):**
-1. Open directly in Google Colab:
-   https://colab.research.google.com/github/Wolf-24-22/p023/blob/main/notebooks/stageA_colab.ipynb
-2. Select Runtime → Change runtime type → **T4 GPU** (or Kaggle **GPU T4**).
-3. `REPO_URL` in Cell 2 is already pre-filled to `https://github.com/Wolf-24-22/p023.git`, so Cell 2 clones the exact clean commit automatically with zero file uploads.
+- `stageA_return_bundle.zip` (`29.85 MB`, `git_hash=596e8fee273e`, `device=cuda`) has been unpacked into `weights/` (9 `.pt` checkpoints, gitignored) and `results/dev/` (`summary.json`, `shortcuts_dev.json`, `sample_predictions.png`, `stageA_sha256sums.txt`).
+- **SHA-256 verification:** **12/12 files verified OK**.
+- Real 160-page DEV shortcut controls passed (`global_auroc=0.500`, `border_auroc=0.541`, `too_easy_warning=false`).
 
-**Alternative — Direct Upload (without GitHub):**
-If you clear `REPO_URL = ""`, Cell 2 falls back to uploading `p23_colab_repo.zip`.
-
-3. Run all cells in order:
-   - Cell 3 downloads CC-BY-4.0 `naver-clova-ix/cord-v2` (up to 800 receipts).
-   - Cell 4 runs **full DEV shortcut & difficulty controls** and halts immediately if **H4** triggers (`global_auroc >= 0.60` or `border_auroc >= 0.60`).
-   - Cell 5 runs resumable 3-seed training (`NoiseNet_Aug`, `NoiseNet_NoAug`, `UNet_RGB`) + full DEV evaluation (checkpointing directly to Drive so disconnects resume safely).
-   - Cell 6 generates `sha256sums.txt` and packs **only small artifacts** (`weights/*.pt`, `results_dev/*.json`, `results_dev/*.png`) into `stageA_return_bundle.zip` (< 50 MB).
-4. Download `stageA_return_bundle.zip` from Google Drive and unpack it locally at the root of `p23/`:
-   ```powershell
-   Expand-Archive -Path "$env:USERPROFILE\Downloads\stageA_return_bundle.zip" -DestinationPath "weights_and_dev_tmp" -Force
-   Copy-Item "weights_and_dev_tmp\weights\*.pt" "weights\" -Force
-   New-Item -ItemType Directory -Force -Path "results\dev" | Out-Null
-   Copy-Item "weights_and_dev_tmp\results_dev\*" "results\dev\" -Force
-   Copy-Item "weights_and_dev_tmp\sha256sums.txt" "results\dev\stageA_sha256sums.txt" -Force
-   Remove-Item -Recurse -Force "weights_and_dev_tmp"
-   ```
-5. Verify SHA-256 checksums locally:
-   ```powershell
-   Get-Content results\dev\stageA_sha256sums.txt
-   Get-ChildItem weights\*.pt, results\dev\* | Get-FileHash -Algorithm SHA256
-   ```
+**Locked Test Split Status:** Untouched (`docs/PROTOCOL.md` has `FROZEN: false`). Do NOT unlock or run `test` until Phase 8.
 
 ---
 
-## H3 — Complete the Two-Annotator Blind Human Audit (200 Pages)
+## H3 — Complete the Two-Annotator Blind Human Audit (ONLY REMAINING BLOCKER)
 
 Two separate packages are ready in `audit_sheets/` (already exported at `768×512`):
 
