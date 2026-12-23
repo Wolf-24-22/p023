@@ -250,6 +250,8 @@ def score_audit_sheets(
         "annotator_2": s2,
         "mean_human_detection_rate": float(0.5 * (s1["detection_rate"] + s2["detection_rate"])),
         "cohen_kappa": kappa,
+        "by_blend_mode": _stratified_detection_rates(key_by_id, h1, h2, "blend_mode"),
+        "by_operation": _stratified_detection_rates(key_by_id, h1, h2, "operation"),
         "mask_match_rate": float(np.mean(match_vals)) if match_vals else None,
         "plausibility_rate": float(np.mean(plaus_vals)) if plaus_vals else None,
         "n_plausibility_scored": len(plaus_vals),
@@ -259,6 +261,35 @@ def score_audit_sheets(
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary
+
+
+def _stratified_detection_rates(
+    key_by_id: dict[str, dict[str, Any]],
+    h1: dict[str, int],
+    h2: dict[str, int],
+    field: str,
+) -> dict[str, dict[str, float]]:
+    """Break down annotator-1, annotator-2, and mean detection rate by key field."""
+    groups: dict[str, tuple[list[int], list[int]]] = {}
+    for sid, entry in key_by_id.items():
+        if sid not in h1 or sid not in h2:
+            continue
+        k = str(entry.get(field, "unknown"))
+        a1, a2 = groups.setdefault(k, ([], []))
+        a1.append(h1[sid])
+        a2.append(h2[sid])
+    out: dict[str, dict[str, float]] = {}
+    for k in sorted(groups.keys()):
+        a1, a2 = groups[k]
+        r1 = float(np.mean(a1)) if a1 else 0.0
+        r2 = float(np.mean(a2)) if a2 else 0.0
+        out[k] = {
+            "n": len(a1),
+            "annotator_1_rate": r1,
+            "annotator_2_rate": r2,
+            "mean_rate": float(0.5 * (r1 + r2)),
+        }
+    return out
 
 
 def run_interactive_annotate(

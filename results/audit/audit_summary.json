@@ -1,0 +1,62 @@
+{
+  "key_sha256_verified": true,
+  "annotator_1": {
+    "n_scored": 100,
+    "detection_rate": 0.01
+  },
+  "annotator_2": {
+    "n_scored": 100,
+    "detection_rate": 0.01
+  },
+  "mean_human_detection_rate": 0.01,
+  "cohen_kappa": -0.010101010101010166,
+  "by_blend_mode": {
+    "hard": {
+      "n": 50,
+      "annotator_1_rate": 0.02,
+      "annotator_2_rate": 0.02,
+      "mean_rate": 0.02
+    },
+    "seamless": {
+      "n": 50,
+      "annotator_1_rate": 0.0,
+      "annotator_2_rate": 0.0,
+      "mean_rate": 0.0
+    }
+  },
+  "by_operation": {
+    "amount_edit": {
+      "n": 20,
+      "annotator_1_rate": 0.0,
+      "annotator_2_rate": 0.0,
+      "mean_rate": 0.0
+    },
+    "copy_move": {
+      "n": 20,
+      "annotator_1_rate": 0.0,
+      "annotator_2_rate": 0.0,
+      "mean_rate": 0.0
+    },
+    "cross_doc_splice": {
+      "n": 20,
+      "annotator_1_rate": 0.05,
+      "annotator_2_rate": 0.0,
+      "mean_rate": 0.025
+    },
+    "erasure_refill": {
+      "n": 20,
+      "annotator_1_rate": 0.0,
+      "annotator_2_rate": 0.0,
+      "mean_rate": 0.0
+    },
+    "font_splice": {
+      "n": 20,
+      "annotator_1_rate": 0.0,
+      "annotator_2_rate": 0.05,
+      "mean_rate": 0.025
+    }
+  },
+  "mask_match_rate": 0.78,
+  "plausibility_rate": 0.73,
+  "n_plausibility_scored": 100
+}

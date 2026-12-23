@@ -43,6 +43,8 @@ def test_export_and_score_audit_sheets_with_hash_verification(tmp_path: Path) ->
     assert scored["key_sha256_verified"] is True
     assert scored["annotator_1"]["detection_rate"] == 1.0
     assert scored["annotator_2"]["detection_rate"] == 0.5
+    assert "by_blend_mode" in scored and "by_operation" in scored
+    assert sum(v["n"] for v in scored["by_operation"].values()) == 4
 
     # Tampering with hidden key must fail verification.
     (audit_dir / ".blind_key.json").write_text("{}", encoding="utf-8")

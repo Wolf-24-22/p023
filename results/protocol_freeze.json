@@ -1,0 +1,25 @@
+{
+  "frozen": true,
+  "protocol_path": "docs/PROTOCOL.md",
+  "protocol_sha256": "2031f62a1ba95371da77886cc709f804e21df97cd04829b681e5cf0f4235db48",
+  "stageA_git_hash": "596e8fee273e",
+  "audit_key_sha256": "c0ab0cd684832955a1cee0c3cacbc158fca0729fd80ad938699bc44e33ed2cb3",
+  "seeds": [
+    42,
+    1337,
+    2026
+  ],
+  "dev_thresholds": {
+    "NoiseNet_Aug": 0.05,
+    "NoiseNet_NoAug": 0.05,
+    "UNet_RGB": 0.09090909090909091,
+    "ELA": 0.27499999999999997,
+    "JPEG_Grid": 0.27499999999999997,
+    "NoiseVar_SRM": 0.09090909090909091
+  },
+  "adaptive_params": {
+    "flat_delta": 0.12,
+    "min_floor": 0.3,
+    "min_area_ratio": 0.001
+  }
+}

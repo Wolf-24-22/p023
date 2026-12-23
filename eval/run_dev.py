@@ -383,6 +383,80 @@ def run_dev_suite(
     return payload
 
 
+def build_dev_analysis_report(
+    dev_summary_path: str | Path = "results/dev/summary.json",
+    shortcuts_path: str | Path = "results/dev/shortcuts_dev.json",
+    audit_summary_path: str | Path = "results/audit/audit_summary.json",
+    out_path: str | Path = "results/dev/dev_analysis.json",
+) -> dict[str, Any]:
+    """Assemble Phase 8 DEV analysis from verified Stage A + H3 artifacts only."""
+    summary = json.loads(Path(dev_summary_path).read_text(encoding="utf-8"))
+    shortcuts = json.loads(Path(shortcuts_path).read_text(encoding="utf-8"))
+    audit = json.loads(Path(audit_summary_path).read_text(encoding="utf-8"))
+
+    main_ms = summary["main_table_multiseed"]
+    main_last = summary["main_table_last_seed"]
+    scale_aug = summary["robustness"]["by_scale_factor"]["NoiseNet_Aug"]
+    scale_no = summary["robustness"]["by_scale_factor"]["NoiseNet_NoAug"]
+    scale_wins = [
+        k for k in sorted(scale_aug.keys(), key=float)
+        if k in scale_no and scale_aug[k]["mean_pixel_auc"] > scale_no[k]["mean_pixel_auc"]
+    ]
+
+    gap_table = {
+        det_name: {
+            "pixel_auc": float(row["pixel_auc"]["mean"]),
+            "fixed_f1": float(row["fixed_f1"]["mean"]),
+            "adaptive_f1": float(row["adaptive_f1"]["mean"]),
+            "oracle_f1": float(row["oracle_f1"]["mean"]),
+            "pristine_far_adaptive": float(row["pristine_far_adaptive"]["mean"]),
+            "dev_fixed_threshold": float(summary["dev_thresholds"][det_name]),
+            "auc_minus_fixed_f1_last_seed": float(main_last[det_name]["threshold_gap"]["auc_minus_fixed_f1"]),
+            "gap_closed_fraction_last_seed": float(main_last[det_name]["threshold_gap"]["gap_closed_fraction"]),
+        }
+        for det_name, row in main_ms.items()
+    }
+
+    report: dict[str, Any] = {
+        "stageA_git_hash": summary["git_hash"],
+        "device": summary["device"],
+        "seeds": list(summary["config_snapshot"]["seeds"]),
+        "shortcut_controls": {
+            "global_auroc": float(shortcuts["global_auroc"]),
+            "border_auroc": float(shortcuts["border_auroc"]),
+            "shortcut_detected": bool(shortcuts["shortcut_detected"]),
+            "border_shortcut_detected": bool(shortcuts["border_shortcut_detected"]),
+            "ela_mean_pixel_f1": float(shortcuts["ela_mean_pixel_f1"]),
+            "noise_var_mean_pixel_f1": float(shortcuts["noise_var_mean_pixel_f1"]),
+            "too_easy_warning": bool(shortcuts["too_easy_warning"]),
+        },
+        "d1_cross_resolution": {
+            "scale_factors_aug_beats_noaug": scale_wins,
+            "by_scale_factor_noisenet_aug": scale_aug,
+            "by_scale_factor_noisenet_noaug": scale_no,
+            "cross_doc_splice_aug_auc": float(summary["loo_matrix"]["cross_doc_splice"]["NoiseNet_Aug"]["mean_pixel_auc"]),
+            "cross_doc_splice_noaug_auc": float(summary["loo_matrix"]["cross_doc_splice"]["NoiseNet_NoAug"]["mean_pixel_auc"]),
+        },
+        "d2_threshold_gap": gap_table,
+        "d3_dev_loo_matrix": summary["loo_matrix"],
+        "patch_size_ablation": summary["patch_size_ablation"],
+        "h3_human_audit": {
+            "key_sha256_verified": bool(audit["key_sha256_verified"]),
+            "mean_human_detection_rate": float(audit["mean_human_detection_rate"]),
+            "annotator_1_detection_rate": float(audit["annotator_1"]["detection_rate"]),
+            "annotator_2_detection_rate": float(audit["annotator_2"]["detection_rate"]),
+            "cohen_kappa": float(audit["cohen_kappa"]),
+            "mask_match_rate": audit["mask_match_rate"],
+            "plausibility_rate": audit["plausibility_rate"],
+        },
+        "frozen_dev_thresholds": dict(summary["dev_thresholds"]),
+    }
+    out_p = Path(out_path)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    out_p.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return report
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run DEV evaluation suite.")
     parser.add_argument("--config", default="config/tiny.yaml")

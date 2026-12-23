@@ -69,3 +69,16 @@
   - `NoiseNet_Aug` vs `NoiseNet_NoAug`: overall `AUC=0.611` vs `0.606`; outperforms `NoAug` on `0.50x` (`0.640` vs `0.608`), `0.75x` (`0.649` vs `0.575`), `1.50x` (`0.651` vs `0.630`), `2.00x` (`0.572` vs `0.486`), and `cross_doc_splice` (`0.669` vs `0.582`).
   - Note for Phase 8 analysis: `NoiseNet` `dev_fixed_threshold=0.05` while adaptive `min_floor=0.30` suppressed `AdpF1` to `0.001` (classic D2 calibration mismatch).
 - **STOP**: H2 complete; awaiting **H3** (`audit_sheets/` currently 0/100 scored) before Phase 8 DEV analysis & protocol freeze.
+
+## 2026-12-23 — Phase 8 FREEZE: DEV Analysis, H3 Human Audit & Protocol Freeze (PASSED)
+- Scored H3 human audit (`results/audit/audit_summary.json`, `key_sha256_verified=true`):
+  - `annotator_1`: `1/100` localized detection rate (`44/100` claimed, 43 off-target)
+  - `annotator_2`: `1/100` localized detection rate (`20/100` claimed, 19 off-target)
+  - `mean_human_detection_rate=0.010`, `cohen_kappa=-0.0101`
+  - `mask_match_rate=0.78`, `plausibility_rate=0.73` (`n=100`)
+- Generated `results/dev/dev_analysis.json` consolidating multi-seed DEV metrics, shortcut controls (`global=0.500`, `border=0.541`), D1 cross-resolution scale gains, D2 threshold gap, D3 DEV LOO matrix, and H3 audit.
+- Added `.gitattributes` (`docs/PROTOCOL.md text eol=lf`) so LF SHA-256 matches identically on Windows and Linux Colab.
+- Froze `docs/PROTOCOL.md` (`FROZEN: true`) and committed its SHA-256 hash in `results/protocol_freeze.json`.
+- Test split remained untouched (`results/test/test_ran.lock` does not exist).
+- Added `notebooks/*.pdf` to `.gitignore` so local user reference PDF stays untouched and untracked.
+- Next: Phase 9 — full one-shot `eval/run_test.py` and `notebooks/stageB_colab.ipynb` (STOP for H2).

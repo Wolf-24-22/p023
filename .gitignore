@@ -34,3 +34,6 @@ weights/*.pth
 .DS_Store
 Thumbs.db
 *.log
+
+# Local user reference PDFs
+notebooks/*.pdf
