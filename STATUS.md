@@ -82,3 +82,10 @@
 - Test split remained untouched (`results/test/test_ran.lock` does not exist).
 - Added `notebooks/*.pdf` to `.gitignore` so local user reference PDF stays untouched and untracked.
 - Next: Phase 9 — full one-shot `eval/run_test.py` and `notebooks/stageB_colab.ipynb` (STOP for H2).
+
+## 2026-12-23 — Phase 9: One-Shot Stage B TEST Runner & Notebook — STOP (H2)
+- Implemented full post-freeze one-shot `eval/run_test.py` (uses frozen `dev_thresholds`, loads all 9 pre-trained Stage A weights, evaluates `test`, `test_heldout_fonts`, `test_heldout_layouts`, paired clustered bootstrap tests, D1 robustness sweeps, D3 5-op LOO, optional `DocTamper`/`Find-It-Again!` zero-shot, saves `failure_gallery.png` + offline `demo_samples.npz`, writes `test_ran.lock` strictly after success, streams live unbuffered progress).
+- Generated and `nbformat.validate`-verified `notebooks/stageB_colab.ipynb` (5 cells, one-click GitHub link pre-configured).
+- Did NOT alter frozen `docs/PROTOCOL.md` or `results/protocol_freeze.json` and did NOT execute `run_test_once()` locally.
+- Updated `NEEDS_HUMAN.md` for H2 Stage B one-shot TEST execution.
+- **STOP**: Awaiting `stageB_return_bundle.zip` from Colab T4 before Phase 10 (analysis notebook, Streamlit demo, README, `FINAL_STATUS.md`).

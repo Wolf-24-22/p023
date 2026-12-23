@@ -1,74 +1,41 @@
-# Human Action Needed — Phase 7 Stop (Triggers H2 + H3, Optional H1)
+# Human Action Needed — Phase 9 Stop (Trigger H2: One-Shot Stage B TEST)
 
-## What Is Completed (Phases 0–7)
-- **Phases 0–1** (`d5117312d169`): Repository layout, Python 3.11 `.venv`, CUDA-friendly `requirements.txt`, `config/{schema.py,tiny.yaml,full.yaml}`, `docs/` stubs (including `RELATED_WORK.md` with TODO rows only), synthetic vector document renderer (`data/invoices.py`), source loaders with SROIE/Find-It-Again! leakage guard (`data/sources.py`), and group-disjoint locked splits (`data/splits.py`).
-- **Phase 2** (`334e1594af75`): Scan simulator (`data/scan_sim.py`) with 6 distinct device noise kernels and symmetric `final_save_pipeline`.
-- **Phase 3** (`c1b68c6d2689`): Cross-resolution tamper generator (`data/tamper.py`: 5 ops × hard/seamless) + `docs/LABELING_RULE.md`.
-- **Phases 4–6** (`3cc0d0bac70a`):
-  - Shortcut controls (`data/shortcuts.py`) caught & fixed a genuine modulo-2 device/layout parity confound (`DEC-006`, `global_auroc` dropped from `0.896` to `0.333`–`0.549`, `border_auroc=0.382`–`0.389` in smoke DEV).
-  - Features, `NoiseNet`, rescale-robust Siamese loss (`+ no_aug` ablation), `SegUNet`, inconsistency heat map, D2 thresholding, all baselines, independent `eval/metrics.py` (AST-verified zero imports from `models/`, `forensics/`, `baselines/`), clustered bootstrap stats, D1 robustness sweep, D3 LOO matrix, zero-shot wrapper, blind human audit tool, resumable `eval/run_dev.py` (with `cord_v2` wiring), and locked one-shot `eval/run_test.py`.
-  - Full test suite green: **77 passed**; smoke DEV suite verified in `results_smoke/dev/summary.json` (stamped `SMOKE - NOT RESULTS`).
-- **Phase 7**: Validated `notebooks/stageA_colab.ipynb` and exported 200 full-resolution (`768×512`) DEV human audit sheets into `audit_sheets/` (gitignored) with SHA-256 answer-key commitment at `results/audit/audit_key_hash.json`.
+## What Is Completed & Frozen (Phases 0–9)
+- **Phases 0–7**: Complete codebase, 9 trained Stage A checkpoints (SHA-256 verified **12/12** in `results/dev/stageA_sha256sums.txt`, `git_hash=596e8fee273e`), real 160-page DEV shortcut controls passed (`global_auroc=0.500`, `border_auroc=0.541`, `too_easy_warning=false`).
+- **H3 Human Audit (COMPLETED & VERIFIED)**: `results/audit/audit_summary.json` (`key_sha256_verified=true`):
+  - Localized human detection rate: **`1%`** (`Annotator 1: 1/100` localized, `44/100` claimed; `Annotator 2: 1/100` localized, `20/100` claimed; `cohen_kappa=-0.0101`).
+  - Side-by-side mask verification (`n=100`): **`mask_match_rate=0.78`**, **`plausibility_rate=0.73`**.
+- **Phase 8 FREEZE (`b5f64709c548`)**: [PROTOCOL.md](docs/PROTOCOL.md) is **frozen** (`FROZEN: true`, LF line endings via `.gitattributes`) with SHA-256 committed at `results/protocol_freeze.json` (`2031f62a1ba95371da77886cc709f804e21df97cd04829b681e5cf0f4235db48`).
+- **Phase 9**: Full one-shot `eval/run_test.py` (live `-u` progress printing, frozen DEV thresholds, `test` + `heldout_fonts` + `heldout_layouts` + paired bootstrap tests + D1 robustness + D3 5-op LOO + optional zero-shot + `failure_gallery.png` + offline `demo_samples.npz`) and validated `notebooks/stageB_colab.ipynb`.
 
-**Locked Test Split Status:** Untouched (`docs/PROTOCOL.md` has `FROZEN: false`). Do NOT unlock or run `test` until Phase 8.
+**One-Shot Lock Status:** `results/test/test_ran.lock` does **NOT** exist yet — the `test` split has never been evaluated.
 
 ---
 
-## H2 — Run GPU Stage A (Train & DEV on Colab / Kaggle T4) — COMPLETED & VERIFIED
+## H2 — Run One-Shot Stage B TEST on Google Colab T4
 
-- `stageA_return_bundle.zip` (`29.85 MB`, `git_hash=596e8fee273e`, `device=cuda`) has been unpacked into `weights/` (9 `.pt` checkpoints, gitignored) and `results/dev/` (`summary.json`, `shortcuts_dev.json`, `sample_predictions.png`, `stageA_sha256sums.txt`).
-- **SHA-256 verification:** **12/12 files verified OK**.
-- Real 160-page DEV shortcut controls passed (`global_auroc=0.500`, `border_auroc=0.541`, `too_easy_warning=false`).
-
-**Locked Test Split Status:** Untouched (`docs/PROTOCOL.md` has `FROZEN: false`). Do NOT unlock or run `test` until Phase 8.
-
----
-
-## H3 — Complete the Two-Annotator Blind Human Audit (ONLY REMAINING BLOCKER)
-
-Two separate packages are ready in `audit_sheets/` (already exported at `768×512`):
-
-1. **Detectability (100 tampered pages, masks hidden)** — `audit_sheets/detectability/`
-   - Do **NOT** open `audit_sheets/.blind_key.json`.
-   - Two annotators independently score all 100 pages using either:
-     - Interactive click tool:
-       ```powershell
-       $env:PYTHONUTF8 = "1"
-       .\.venv\Scripts\python.exe -m eval.audit_tool annotate --annotator 1 --mode detectability
-       .\.venv\Scripts\python.exe -m eval.audit_tool annotate --annotator 2 --mode detectability
-       ```
-       *(Left-click on edit = found; right-click or `0` = not found; `q` = save & quit anytime.)*
-     - OR open `audit_sheets/detectability/index.html` and fill `annotator_1.csv` / `annotator_2.csv` (`found_edit` = 0/1, `click_x`, `click_y`).
-2. **Mask Alignment & Plausibility (100 side-by-side pages)** — `audit_sheets/plausibility/`
-   - Run:
-     ```powershell
-     $env:PYTHONUTF8 = "1"
-     .\.venv\Scripts\python.exe -m eval.audit_tool annotate --mode plausibility
-     ```
-     *(Left-click = mask matches & plausible; right-click = matches & implausible; `x` = mask mismatch; `q` = save & quit.)*
-   - OR open `audit_sheets/plausibility/index.html` and fill `plausibility_check.csv`.
-3. Score the completed audit (verifies SHA-256 against `results/audit/audit_key_hash.json`):
-   ```powershell
-   $env:PYTHONUTF8 = "1"
-   .\.venv\Scripts\python.exe -m eval.audit_tool score --audit-dir audit_sheets --hash-file results/audit/audit_key_hash.json --out-json results/audit/audit_summary.json
-   ```
-
----
-
-## H1 (Optional, in Parallel for Stage B Zero-Shot Evaluation)
-
-None of these are required to run Stage A, but obtaining them lets Stage B evaluate real-world zero-shot generalization (D3):
-- **Find-It-Again!** (ICDAR receipt forgery benchmark — Kaggle: *"Find it again! Dataset"*): extract into `datasets/find_it_again/images/` with `masks/` or `annotations.json`. *(Do NOT add SROIE to training — enforced by `check_sroie_finditagain_leakage()`.)*
-- **DocTamper** (CVPR 2023, https://github.com/qcf-568/DocTamper — academic non-commercial approval/password): extract into `datasets/doctamper/<TestingSet|FCD|SCD>/{images,masks}/`.
-- **FUNSD** (optional noisy forms, https://guillaumejaume.github.io/FUNSD/ — 18+ non-commercial license): extract into `datasets/funsd/`.
-- **Optional external pretrained detector weights**: place any license-compatible checkpoint under `weights/external/`.
+1. Open the Stage B notebook straight from GitHub:
+   https://colab.research.google.com/github/Wolf-24-22/p023/blob/main/notebooks/stageB_colab.ipynb
+2. Select **Runtime → Change runtime type → T4 GPU**.
+3. *(Optional H1 external zero-shot sets)*: If you downloaded `Find-It-Again!` or `DocTamper`, upload them to your Google Drive at:
+   - `MyDrive/p23_external_datasets/find_it_again/` (`images/` + `masks/` or `annotations.json`)
+   - `MyDrive/p23_external_datasets/doctamper/` (`TestingSet/`, `FCD/`, `SCD/` each with `images/` + `masks/`)
+   *(If skipped, Stage B transparently reports `NOT_AVAILABLE_H1`.)*
+4. Run all cells (`1`–`5`):
+   - Cell 1 mounts Drive and checks all **9 Stage A `.pt` checkpoints** in `MyDrive/p23_doc_forgery_stageA/weights/`.
+   - Cell 2 clones the repo and verifies `protocol_sha256` unlocks cleanly.
+   - Cell 3 downloads `cord_v2` (800 receipts) and symlinks any optional external zero-shot datasets.
+   - Cell 4 runs `eval.run_test` **ONCE** with live progress output (no main-model retraining, so it finishes much faster than Stage A — ~12–18 min!).
+   - Cell 5 prints the summary tables, writes `sha256sums.txt`, and packs **`stageB_return_bundle.zip`** (< 20 MB) in `MyDrive/p23_doc_forgery_stageB/`.
+5. Download `stageB_return_bundle.zip` from Google Drive and drop it directly into `c:\Users\likith bharadwaj\OneDrive\Desktop\p23\stageB_return_bundle.zip`.
+6. Disconnect the Colab runtime (**Runtime → Disconnect and delete runtime**) so no Pro units stay idle.
 
 ---
 
 ## Exact Resume Command / Prompt
 
-Once `results/dev/summary.json`, `weights/*.pt`, and `results/audit/audit_summary.json` are in place, paste this back into the chat:
+Once `stageB_return_bundle.zip` is in your `p23\` folder, reply:
 
 ```text
-RESUME Phase 8: Stage A artifacts are unpacked in weights/ and results/dev/ (SHA-256 verified) and the human audit is scored at results/audit/audit_summary.json. Proceed with Phase 8 DEV analysis and protocol freeze commit, then prepare Stage B (Phase 9).
+resume Phase 10: stageB_return_bundle.zip is in p23/. Ingest and SHA-256 verify it, verify the protocol hash, and build notebooks/analysis.ipynb, demo/app.py, README.md, and FINAL_STATUS.md.
 ```

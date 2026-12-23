@@ -6,9 +6,10 @@ import hashlib
 import json
 from pathlib import Path
 
+import numpy as np
 import pytest
 
-from eval.run_test import verify_test_unlock
+from eval.run_test import _eval_with_frozen_threshold, verify_test_unlock
 
 
 def test_verify_test_unlock_blocks_unfrozen_and_rerun(tmp_path: Path) -> None:
@@ -38,3 +39,40 @@ def test_verify_test_unlock_blocks_unfrozen_and_rerun(tmp_path: Path) -> None:
     lock.write_text("ran", encoding="utf-8")
     with pytest.raises(RuntimeError, match="ONE-SHOT"):
         verify_test_unlock(proto, freeze, lock)
+
+
+def test_real_frozen_protocol_unlocks_without_running_test() -> None:
+    """Confirm committed Phase 8 freeze manifest matches docs/PROTOCOL.md."""
+    sha = verify_test_unlock(
+        "docs/PROTOCOL.md",
+        "results/protocol_freeze.json",
+        "results/test/test_ran.lock",
+    )
+    assert len(sha) == 64
+    assert not Path("results/test/test_ran.lock").exists()
+
+
+def test_eval_with_frozen_threshold_uses_given_threshold() -> None:
+    from data.scan_sim import SavePipelineMetadata
+    from data.tamper import DocumentSample, TamperMetadata
+
+    gt = np.zeros((32, 32), dtype=bool)
+    gt[8:20, 8:20] = True
+    smeta = SavePipelineMetadata(85, 1.0, None, 32, 32, 512)
+    t_smp = DocumentSample(
+        image_rgb=np.zeros((32, 32, 3), dtype=np.uint8),
+        gt_mask=gt,
+        jpeg_bytes=b"",
+        meta=TamperMetadata("t1", "g1", "test", True, "copy_move", "hard", 0, "d", 300, 0, 300, 1.0, "bicubic", 85, (8, 8, 20, 20), 144, 1, smeta),
+    )
+
+    class _Det:
+        def predict_heatmap(self, img: np.ndarray) -> np.ndarray:
+            return np.where(gt, 0.7, 0.1).astype(np.float32)
+
+    res, raw, grps = _eval_with_frozen_threshold(_Det(), [t_smp], t_frozen=0.5, n_bootstrap=10, seed=1)
+    assert res["frozen_dev_threshold"] == 0.5
+    assert res["pixel_auc"]["mean"] == 1.0
+    assert res["fixed_f1"]["mean"] == 1.0
+    assert grps == ["g1"]
+    assert raw["pixel_auc"] == [1.0]
