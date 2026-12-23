@@ -11,7 +11,13 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import sys
 from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+# `streamlit run demo/app.py` puts demo/ rather than the repo root on sys.path.
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 import matplotlib
 import numpy as np
@@ -44,7 +50,6 @@ DETECTORS: tuple[str, ...] = (
     "JPEG_Grid",
     "ELA",
 )
-REPO_ROOT = Path(__file__).resolve().parent.parent
 CACHE_PATH = REPO_ROOT / "results" / "test" / "demo_samples.npz"
 FREEZE_PATH = REPO_ROOT / "results" / "protocol_freeze.json"
 WEIGHTS_DIR = REPO_ROOT / "weights"

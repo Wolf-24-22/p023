@@ -25,3 +25,14 @@ def test_demo_app_switch_detector_and_synthetic_mode() -> None:
     at.segmented_control(key="source_mode").set_value("Generate synthetic sample").run()
     assert not at.exception
     assert len(at.metric) == 4
+
+
+def test_demo_app_imports_repo_root_without_pythonpath(monkeypatch) -> None:
+    import sys
+
+    repo_str = str(APP_PATH.parent.parent)
+    filtered = [p for p in sys.path if p not in ("", repo_str)]
+    monkeypatch.setattr(sys, "path", filtered)
+    at = AppTest.from_file(str(APP_PATH), default_timeout=25).run()
+    assert not at.exception
+    assert repo_str in sys.path
