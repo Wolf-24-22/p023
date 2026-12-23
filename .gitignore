@@ -37,3 +37,6 @@ Thumbs.db
 
 # Local user reference PDFs
 notebooks/*.pdf
+
+# Offline demo binary cache (SHA-256 tracked in results/test/stageB_sha256sums.txt)
+results/test/demo_samples.npz

@@ -41,15 +41,19 @@ def test_verify_test_unlock_blocks_unfrozen_and_rerun(tmp_path: Path) -> None:
         verify_test_unlock(proto, freeze, lock)
 
 
-def test_real_frozen_protocol_unlocks_without_running_test() -> None:
-    """Confirm committed Phase 8 freeze manifest matches docs/PROTOCOL.md."""
-    sha = verify_test_unlock(
-        "docs/PROTOCOL.md",
-        "results/protocol_freeze.json",
-        "results/test/test_ran.lock",
-    )
-    assert len(sha) == 64
-    assert not Path("results/test/test_ran.lock").exists()
+def test_real_frozen_protocol_hash_and_post_stageB_lock() -> None:
+    """Confirm committed PROTOCOL.md matches freeze manifest and one-shot lock holds."""
+    proto_sha = hashlib.sha256(Path("docs/PROTOCOL.md").read_bytes()).hexdigest()
+    freeze = json.loads(Path("results/protocol_freeze.json").read_text(encoding="utf-8"))
+    assert proto_sha == freeze["protocol_sha256"]
+    assert len(proto_sha) == 64
+
+    lock_path = Path("results/test/test_ran.lock")
+    if lock_path.exists():
+        with pytest.raises(RuntimeError, match="ONE-SHOT"):
+            verify_test_unlock("docs/PROTOCOL.md", "results/protocol_freeze.json", lock_path)
+    else:
+        assert verify_test_unlock("docs/PROTOCOL.md", "results/protocol_freeze.json", lock_path) == proto_sha
 
 
 def test_eval_with_frozen_threshold_uses_given_threshold() -> None:

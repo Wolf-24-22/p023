@@ -89,3 +89,10 @@
 - Did NOT alter frozen `docs/PROTOCOL.md` or `results/protocol_freeze.json` and did NOT execute `run_test_once()` locally.
 - Updated `NEEDS_HUMAN.md` for H2 Stage B one-shot TEST execution.
 - **STOP**: Awaiting `stageB_return_bundle.zip` from Colab T4 before Phase 10 (analysis notebook, Streamlit demo, README, `FINAL_STATUS.md`).
+
+## 2026-12-23 — Phase 10: Final Analysis, Streamlit Demo & Docs — FINISHED
+- Unpacked `stageB_return_bundle.zip` (`19.71 MB`) into `results/test/`; **4/4 SHA-256 verified** and **4/4 `protocol_sha256` verified** (`2031f62a1ba95371da77886cc709f804e21df97cd04829b681e5cf0f4235db48`). Confirmed one-shot lock (`results/test/test_ran.lock`) blocks any rerun.
+- Built and executed `notebooks/analysis.ipynb` via `nbclient` (8 cells, 0 errors, reads strictly from `results/`), saving figures in `results/figures/` (`d1_robustness_curves.png`, `d2_threshold_gap.png`, `d3_loo_and_generalization.png`).
+- Built offline Streamlit 1.69 prototype `demo/app.py` (uses `results/test/demo_samples.npz` cache + deterministic synthetic generator + optional upload; explicit research-prototype disclaimer; `alt=` on media/tables; zero deprecated `use_container_width`) and `tests/test_app.py` (`AppTest`).
+- Finalized `README.md`, `FINAL_STATUS.md`, and `NEEDS_HUMAN.md`. Added `results/test/demo_samples.npz` to `.gitignore` so the 19.17 MB binary cache stays local while its SHA-256 is committed in `results/test/stageB_sha256sums.txt`.
+- Remaining work is human-only (`docs/RELATED_WORK.md`, final report, viva prep).
